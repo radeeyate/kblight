@@ -17,7 +17,14 @@ while true; do
     NEW_CONTENT="$(cat /tmp/kblightd)"
 
     if [[ "$NEW_CONTENT" != "$OLD_CONTENT" ]]; then
-        if [[ "$NEW_CONTENT" =~ "effect" ]]; then
+        if [[ "$NEW_CONTENT" =~ "set" ]]; then
+          read _cmd _val <<< $NEW_CONTENT
+          if ! kblight set $_val >/dev/null; then
+              echo "An error occured while trying to apply: $_cmd $_val."
+              exit 1
+          fi
+          sleep 1
+        elif [[ "$NEW_CONTENT" =~ "effect" ]]; then
             OLD_CONTENT="$NEW_CONTENT"
             if [[ "$NEW_CONTENT" =~ "effect strobe" ]]; then
                 echo "Strobe effect detected"
@@ -39,7 +46,7 @@ while true; do
             elif [[ "$NEW_CONTENT" =~ "effect breathe" ]]; then
                 echo "Breathe effect detected"
                 while true; do
-                    for i in $(seq 0 1 100); do
+                    for i in $(seq 20 1 100); do
                         if ! kblight set "$i" >/dev/null; then
                             echo "An error occured while trying to apply effect: breathe."
                             exit 1
@@ -55,7 +62,7 @@ while true; do
                     if [[ "$NEW_CONTENT" != "$OLD_CONTENT" ]]; then
                         break
                     fi
-                    for i in $(seq 100 -1 0); do
+                    for i in $(seq 100 -1 20); do
                         kblight set "$i" >/dev/null
                         sleep 0.013
                     done
